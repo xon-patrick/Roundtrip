@@ -46,7 +46,7 @@ Oprire (datele se păstrează): `./deploy/stop.ps1` sau `bash deploy/stop.sh`.
 Trebuie .NET SDK 10. În Docker rulează doar baza de date.
 
 ```bash
-docker compose -p roundtrip -f deploy/docker-compose.yml up -d webapp-db
+docker compose -p roundtrip -f deploy/docker-compose.yml up -d --wait webapp-db
 dotnet run --project WebApp
 ```
 

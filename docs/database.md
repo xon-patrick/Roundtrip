@@ -55,11 +55,11 @@ erDiagram
     }
 
     Trip ||--o{ TripMember : "are"
-    User ||--o{ TripMember : "participa"
+    User ||--o{ TripMember : "participă"
     Trip ||--o{ Expense : "are"
     User ||--o{ Expense : "PaidByUserId"
-    Expense ||--o{ ExpenseShare : "se imparte in"
-    User ||--o{ ExpenseShare : "datoreaza"
+    Expense ||--o{ ExpenseShare : "se împarte în"
+    User ||--o{ ExpenseShare : "datorează"
     Trip ||--o{ TripEvent : "are"
     Trip ||--o{ Settlement : "are"
     User ||--o{ Settlement : "FromUserId"

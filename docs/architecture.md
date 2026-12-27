@@ -4,9 +4,9 @@ Roundtrip este un singur proiect ASP.NET Core MVC (.NET 10), organizat pe stratu
 
 ```mermaid
 flowchart TD
-    B["Browser"] --> V["Views (Razor)"]
-    B --> C["Controllers"]
-    C --> V
+    B["Browser"] --> C["Controllers"]
+    C --> V["Views (Razor)"]
+    V -->|HTML| B
     C --> I["Interfețe de servicii"]
     I --> S["Servicii"]
     S --> P["Împărțire și simplificarea datoriilor"]
@@ -35,10 +35,10 @@ flowchart TD
 | **S** – Single Responsibility | `TripService` ține regulile excursiilor. `DebtSimplifier` doar calculează plățile. `FormController` doar transformă un `OperationResult` în răspuns. | `WebApp/Services/Implementations/TripService.cs`, `WebApp/Services/Implementations/DebtSimplifier.cs`, `WebApp/Controllers/FormController.cs` |
 | **O** – Open/Closed | `SplitStrategyResolver` primește toate implementările `ISplitStrategy`. Un mod nou de calcul este o clasă nouă, iar strategiile existente și resolverul nu se schimbă. | `WebApp/Services/Splitting/SplitStrategyResolver.cs` |
 | **L** – Liskov Substitution | `EqualSplitStrategy`, `ExactSplitStrategy` și `PercentageSplitStrategy` se folosesc la fel prin `ISplitStrategy`: date greșite dau un rezultat eșuat, iar părțile dau exact totalul. | `WebApp/Services/Abstractions/ISplitStrategy.cs`, `WebApp/Services/Splitting/` |
-| **I** – Interface Segregation | `ITripService` (excursii) este separat de `ITripMemberService` (participanți). `ExpenseService` și `BalanceService` depind doar de `ITripMemberService`. | `WebApp/Services/Abstractions/ITripService.cs`, `WebApp/Services/Abstractions/ITripMemberService.cs` |
+| **I** – Interface Segregation | `ITripService` (excursii) este separat de `ITripMemberService` (participanți). `ExpenseService` și `BalanceService` folosesc `ITripMemberService` și nu au nevoie de `ITripService`. | `WebApp/Services/Abstractions/ITripService.cs`, `WebApp/Services/Abstractions/ITripMemberService.cs` |
 | **D** – Dependency Inversion | Controllerele depind de interfețe. Legătura cu clasele concrete se face într-un singur loc, de exemplu `AddScoped<IExpenseService, ExpenseService>()`. | `WebApp/Program.cs` |
 
-Pentru un mod nou de împărțire mai trebuie: o valoare în enumul `SplitType`, o înregistrare în `Program.cs` și un nume în `SplitTypeNames`. Dacă are valori pe participant, se actualizează și `ExpenseService.GetEditForm` și `wwwroot/js/expense-form.js`.
+Pentru un mod nou de împărțire mai trebuie: o valoare în enumul `SplitType`, o înregistrare în `Program.cs` și un nume în `SplitTypeNames`. Se verifică și `wwwroot/js/expense-form.js` (afișarea coloanei de valori și eticheta ei). Dacă modul are valori pe participant, se actualizează și `ExpenseService.GetEditForm`.
 
 ## Drumul unei cereri: adăugarea unei cheltuieli
 
@@ -46,7 +46,7 @@ Pentru un mod nou de împărțire mai trebuie: o valoare în enumul `SplitType`,
 2. ASP.NET Core verifică tokenul antiforgery și completează `ExpenseFormModel`. Numerele se citesc cu punct zecimal (cultura invariantă).
 3. Dacă `ModelState` nu este valid, formularul se afișează din nou cu erorile.
 4. Controllerul apelează `IExpenseService.AddExpense`.
-5. `ExpenseService` verifică excursia, plătitorul și participanții (prin `ITripMemberService`).
+5. `ExpenseService` verifică excursia direct în `WebAppDatabaseContext`, apoi plătitorul și participanții prin `ITripMemberService`.
 6. `ISplitStrategyResolver` alege strategia, iar `Split` calculează părțile.
 7. Serviciul creează un `Expense` cu rândurile `ExpenseShare` și apelează `SaveChangesAsync` pe `WebAppDatabaseContext`, care le scrie în PostgreSQL.
 8. La succes, utilizatorul este redirecționat la lista de cheltuieli. La eșec, mesajul din `OperationResult` apare în formular.

@@ -8,8 +8,11 @@ services:
       POSTGRES_USER: "webapp"
       POSTGRES_PASSWORD: "webapp"
       POSTGRES_DB: "webapp"
+      # Sortare dupa regulile limbii romane. Se aplica doar la crearea bazei.
+      POSTGRES_INITDB_ARGS: "--locale-provider=icu --icu-locale=ro-RO"
     ports:
-      - "15432:5432"
+      # Doar pentru aplicatia pornita local; baza nu este vizibila in retea.
+      - "127.0.0.1:15432:5432"
     volumes:
       - database:/var/lib/postgresql
     healthcheck:
@@ -25,6 +28,8 @@ services:
       dockerfile: WebApp/Dockerfile
     environment:
       ConnectionStrings__WebAppDatabase: "Host=webapp-db;Port=5432;Database=webapp;Username=webapp;Password=webapp"
+      # Ora afisata in pagini (istoricul platilor) este cea a Romaniei.
+      TZ: "Europe/Bucharest"
     ports:
       - "8080:8080"
     depends_on:

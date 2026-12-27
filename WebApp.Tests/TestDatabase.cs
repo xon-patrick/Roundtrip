@@ -20,6 +20,8 @@ public sealed class TestDatabase : IDisposable
         context.Database.EnsureCreated();
     }
 
+    public SqliteConnection Connection => _connection;
+
     public WebAppDatabaseContext CreateContext() => new(_options);
 
     public async Task<User> AddUserAsync(string firstName)

@@ -50,17 +50,6 @@ public class UserController(IUserService userService) : FormController
     [HttpPost]
     public async Task<IActionResult> Delete(Guid id)
     {
-        var result = await userService.DeleteUser(id);
-        if (result.IsNotFound)
-        {
-            return NotFound();
-        }
-
-        if (!result.Succeeded)
-        {
-            TempData["Error"] = result.Error;
-        }
-
-        return RedirectToAction(nameof(Index));
+        return ButtonResult(await userService.DeleteUser(id), nameof(Index));
     }
 }

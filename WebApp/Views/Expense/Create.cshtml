@@ -1,0 +1,27 @@
+@model ExpenseFormModel
+@{
+    ViewData["Title"] = "Adaugă cheltuială";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+@if (Model.Payers.Count == 0)
+{
+    <p>
+        Adăugați mai întâi participanți la excursie.
+        <a asp-controller="Trip" asp-action="Details" asp-route-id="@Model.TripId">Mergi la excursie</a>
+    </p>
+}
+else
+{
+    <form asp-action="Create" method="post">
+        <partial name="_Form" model="Model"/>
+        <button type="submit" class="btn btn-primary">Salvează</button>
+        <a class="btn btn-link" asp-action="Index" asp-route-tripId="@Model.TripId">Renunță</a>
+    </form>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial"/>
+    <script src="~/js/expense-form.js" asp-append-version="true"></script>
+}

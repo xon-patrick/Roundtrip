@@ -4,7 +4,7 @@ using WebApp.Services.Abstractions;
 
 namespace WebApp.Controllers;
 
-public class TripMemberController(ITripMemberService memberService) : Controller
+public class TripMemberController(ITripMemberService memberService) : FormController
 {
     [HttpPost]
     public async Task<IActionResult> Add(Guid tripId, Guid userId)
@@ -18,18 +18,6 @@ public class TripMemberController(ITripMemberService memberService) : Controller
         return BackToTrip(await memberService.RemoveMember(tripId, userId), tripId);
     }
 
-    private IActionResult BackToTrip(OperationResult result, Guid tripId)
-    {
-        if (result.IsNotFound)
-        {
-            return NotFound();
-        }
-
-        if (!result.Succeeded)
-        {
-            TempData["Error"] = result.Error;
-        }
-
-        return RedirectToAction("Details", "Trip", new { id = tripId });
-    }
+    private IActionResult BackToTrip(OperationResult result, Guid tripId) =>
+        ButtonResult(result, "Details", "Trip", new { id = tripId });
 }

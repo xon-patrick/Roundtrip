@@ -16,7 +16,19 @@ public class Program
 
         // Add services to the container.
         builder.Services.AddControllersWithViews(options =>
-            options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
+        {
+            options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+
+            // The messages for values that cannot be read, such as letters in a number field.
+            var messages = options.ModelBindingMessageProvider;
+            messages.SetAttemptedValueIsInvalidAccessor(
+                (value, field) => $"Valoarea „{value}” nu este validă pentru câmpul {field}.");
+            messages.SetNonPropertyAttemptedValueIsInvalidAccessor(value => $"Valoarea „{value}” nu este validă.");
+            messages.SetUnknownValueIsInvalidAccessor(field => $"Valoarea introdusă pentru câmpul {field} nu este validă.");
+            messages.SetValueIsInvalidAccessor(value => $"Valoarea „{value}” nu este validă.");
+            messages.SetValueMustNotBeNullAccessor(_ => "Câmpul este obligatoriu.");
+            messages.SetValueMustBeANumberAccessor(field => $"Câmpul {field} trebuie să fie un număr.");
+        });
         builder.Services.AddDbContext<WebAppDatabaseContext>(e => 
             e.UseNpgsql(builder.Configuration.GetConnectionString("WebAppDatabase"),
                 o => o.EnableRetryOnFailure(3)));
@@ -27,6 +39,7 @@ public class Program
         builder.Services.AddScoped<ISplitStrategy, ExactSplitStrategy>();
         builder.Services.AddScoped<ISplitStrategy, PercentageSplitStrategy>();
         builder.Services.AddScoped<ISplitStrategyResolver, SplitStrategyResolver>();
+        builder.Services.AddScoped<IExpenseService, ExpenseService>();
         var app = builder.Build();
 
         // Configure the HTTP request pipeline.

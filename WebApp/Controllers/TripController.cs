@@ -57,17 +57,6 @@ public class TripController(ITripService tripService) : FormController
     [HttpPost]
     public async Task<IActionResult> Delete(Guid id)
     {
-        var result = await tripService.DeleteTrip(id);
-        if (result.IsNotFound)
-        {
-            return NotFound();
-        }
-
-        if (!result.Succeeded)
-        {
-            TempData["Error"] = result.Error;
-        }
-
-        return RedirectToAction(nameof(Index));
+        return ButtonResult(await tripService.DeleteTrip(id), nameof(Index));
     }
 }

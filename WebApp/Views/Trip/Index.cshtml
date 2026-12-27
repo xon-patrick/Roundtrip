@@ -1,0 +1,50 @@
+@model List<TripRecord>
+@{
+    ViewData["Title"] = "Excursii";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<p>
+    <a class="btn btn-primary" asp-action="Create">Adaugă excursie</a>
+</p>
+
+@if (Model.Count == 0)
+{
+    <p>Nu există încă excursii.</p>
+}
+else
+{
+    <table class="table align-middle">
+        <thead>
+        <tr>
+            <th>Denumire</th>
+            <th>Destinație</th>
+            <th>Perioadă</th>
+            <th>Moneda</th>
+            <th>Participanți</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var trip in Model)
+        {
+            <tr>
+                <td>@trip.Name</td>
+                <td>@trip.Destination</td>
+                <td>@trip.StartDate.ToString("dd.MM.yyyy") - @trip.EndDate.ToString("dd.MM.yyyy")</td>
+                <td>@trip.Currency</td>
+                <td>@trip.MemberCount</td>
+                <td class="text-end">
+                    <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@trip.Id">Detalii</a>
+                    <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@trip.Id">Modifică</a>
+                    <form class="d-inline" asp-action="Delete" asp-route-id="@trip.Id" method="post"
+                          data-confirm="Ștergi excursia @trip.Name? Se șterg și toate datele ei: participanții, cheltuielile, evenimentele și plățile.">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Șterge</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}

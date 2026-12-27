@@ -1,0 +1,80 @@
+@model TripDetails
+@{
+    ViewData["Title"] = Model.Trip.Name;
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<p>
+    @Model.Trip.Destination,
+    @Model.Trip.StartDate.ToString("dd.MM.yyyy") - @Model.Trip.EndDate.ToString("dd.MM.yyyy"),
+    moneda @Model.Trip.Currency
+</p>
+
+<p>
+    <a class="btn btn-primary" asp-controller="Expense" asp-action="Index" asp-route-tripId="@Model.Trip.Id">Cheltuieli</a>
+    <a class="btn btn-outline-primary" asp-controller="TripEvent" asp-action="Index" asp-route-tripId="@Model.Trip.Id">Evenimente</a>
+    <a class="btn btn-outline-primary" asp-controller="Balance" asp-action="Index" asp-route-tripId="@Model.Trip.Id">Solduri</a>
+    <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.Trip.Id">Modifică</a>
+    <a class="btn btn-link" asp-action="Index">Înapoi la excursii</a>
+</p>
+
+<h2>Participanți</h2>
+
+@if (Model.Members.Count == 0)
+{
+    <p>Excursia nu are încă participanți.</p>
+}
+else
+{
+    <table class="table align-middle">
+        <thead>
+        <tr>
+            <th>Nume</th>
+            <th>Email</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var member in Model.Members)
+        {
+            <tr>
+                <td>@member.FullName</td>
+                <td>@member.Email</td>
+                <td class="text-end">
+                    <form asp-controller="TripMember" asp-action="Remove" asp-route-tripId="@Model.Trip.Id"
+                          asp-route-userId="@member.Id" method="post"
+                          data-confirm="Scoți participantul @member.FullName din excursie?">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Scoate</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+
+@if (Model.AvailableUsers.Count == 0)
+{
+    <p>
+        Nu mai există utilizatori de adăugat.
+        <a asp-controller="User" asp-action="Create">Adaugă un utilizator</a>
+    </p>
+}
+else
+{
+    <form class="row g-2" asp-controller="TripMember" asp-action="Add" asp-route-tripId="@Model.Trip.Id" method="post">
+        <div class="col-auto">
+            <select class="form-select" name="userId" aria-label="Utilizator" required>
+                <option value="">Alege un utilizator</option>
+                @foreach (var user in Model.AvailableUsers)
+                {
+                    <option value="@user.Id">@user.FullName (@user.Email)</option>
+                }
+            </select>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">Adaugă participant</button>
+        </div>
+    </form>
+}

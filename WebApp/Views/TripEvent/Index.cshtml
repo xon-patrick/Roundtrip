@@ -1,0 +1,62 @@
+@model TripEvents
+@{
+    ViewData["Title"] = $"Evenimente - {Model.TripName}";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<p>
+    <a class="btn btn-primary" asp-action="Create" asp-route-tripId="@Model.TripId">Adaugă eveniment</a>
+    <a class="btn btn-link" asp-controller="Trip" asp-action="Details" asp-route-id="@Model.TripId">Înapoi la excursie</a>
+</p>
+
+@if (Model.Events.Count == 0)
+{
+    <p>Excursia nu are încă evenimente.</p>
+}
+else
+{
+    <table class="table align-middle">
+        <thead>
+        <tr>
+            <th>Data și ora</th>
+            <th>Titlu</th>
+            <th>Loc</th>
+            <th>Cost estimat</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var tripEvent in Model.Events)
+        {
+            <tr>
+                <td>@tripEvent.StartsAt.ToString("dd.MM.yyyy HH:mm")</td>
+                <td>@tripEvent.Title</td>
+                <td>@tripEvent.Location</td>
+                <td>
+                    @if (tripEvent.EstimatedCost is { } cost)
+                    {
+                        @($"{cost:0.00} {Model.Currency}")
+                    }
+                    else
+                    {
+                        @("-")
+                    }
+                </td>
+                <td class="text-end">
+                    <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@tripEvent.Id">Modifică</a>
+                    <form class="d-inline" asp-action="Delete" asp-route-id="@tripEvent.Id" asp-route-tripId="@Model.TripId"
+                          method="post" data-confirm="Ștergi evenimentul @tripEvent.Title?">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Șterge</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+
+    <p>
+        <strong>Total estimat: @Model.TotalEstimatedCost.ToString("0.00") @Model.Currency.</strong>
+        Este o estimare și nu intră în solduri.
+    </p>
+}

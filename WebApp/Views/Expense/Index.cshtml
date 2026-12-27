@@ -1,0 +1,52 @@
+@model TripExpenses
+@{
+    ViewData["Title"] = $"Cheltuieli - {Model.TripName}";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<p>
+    <a class="btn btn-primary" asp-action="Create" asp-route-tripId="@Model.TripId">Adaugă cheltuială</a>
+    <a class="btn btn-link" asp-controller="Trip" asp-action="Details" asp-route-id="@Model.TripId">Înapoi la excursie</a>
+</p>
+
+@if (Model.Expenses.Count == 0)
+{
+    <p>Excursia nu are încă cheltuieli.</p>
+}
+else
+{
+    <table class="table align-middle">
+        <thead>
+        <tr>
+            <th>Data</th>
+            <th>Descriere</th>
+            <th>Plătit de</th>
+            <th>Suma</th>
+            <th>Împărțire</th>
+            <th>Participanți</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var expense in Model.Expenses)
+        {
+            <tr>
+                <td>@expense.Date.ToString("dd.MM.yyyy")</td>
+                <td>@expense.Description</td>
+                <td>@expense.PaidBy</td>
+                <td>@expense.Amount.ToString("0.00") @Model.Currency</td>
+                <td>@SplitTypeNames.Get(expense.SplitType)</td>
+                <td>@string.Join(", ", expense.Participants)</td>
+                <td class="text-end">
+                    <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@expense.Id">Modifică</a>
+                    <form class="d-inline" asp-action="Delete" asp-route-id="@expense.Id" asp-route-tripId="@Model.TripId"
+                          method="post" data-confirm="Ștergi cheltuiala @expense.Description?">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Șterge</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}

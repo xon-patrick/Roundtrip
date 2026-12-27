@@ -1,0 +1,65 @@
+@model ExpenseFormModel
+@{
+    var splitTypes = SplitTypeNames.All
+        .Select(split => new SelectListItem(split.Name, split.Type.ToString()));
+}
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<input type="hidden" asp-for="TripId"/>
+
+<div class="mb-3">
+    <label asp-for="Description" class="form-label"></label>
+    <input asp-for="Description" class="form-control"/>
+    <span asp-validation-for="Description" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Amount" class="form-label"></label>
+    <input asp-for="Amount" type="number" step="0.01" min="0.01" class="form-control"/>
+    <span asp-validation-for="Amount" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Date" class="form-label"></label>
+    <input asp-for="Date" class="form-control"/>
+    <span asp-validation-for="Date" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="PaidByUserId" class="form-label"></label>
+    <select asp-for="PaidByUserId" asp-items="@(new SelectList(Model.Payers, nameof(UserRecord.Id), nameof(UserRecord.FullName)))"
+            class="form-select">
+        <option value="">Alege cine a plătit</option>
+    </select>
+    <span asp-validation-for="PaidByUserId" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="SplitType" class="form-label"></label>
+    <select asp-for="SplitType" asp-items="splitTypes" class="form-select"></select>
+    <span asp-validation-for="SplitType" class="text-danger"></span>
+</div>
+
+<table class="table align-middle">
+    <thead>
+    <tr>
+        <th>Participanți</th>
+        <th data-split-value data-split-label>Valoare</th>
+    </tr>
+    </thead>
+    <tbody>
+    @for (var i = 0; i < Model.Participants.Count; i++)
+    {
+        <tr>
+            <td>
+                <input type="hidden" asp-for="Participants[i].UserId"/>
+                <div class="form-check">
+                    <input asp-for="Participants[i].Selected" class="form-check-input"/>
+                    <label asp-for="Participants[i].Selected" class="form-check-label">@Model.Participants[i].Name</label>
+                </div>
+            </td>
+            <td data-split-value>
+                <input asp-for="Participants[i].Value" type="number" step="0.01" min="0.01" class="form-control"
+                       aria-label="Valoare pentru @Model.Participants[i].Name"/>
+                <span asp-validation-for="Participants[i].Value" class="text-danger"></span>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

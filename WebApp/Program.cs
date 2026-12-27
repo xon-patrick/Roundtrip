@@ -20,6 +20,8 @@ public class Program
             e.UseNpgsql(builder.Configuration.GetConnectionString("WebAppDatabase"),
                 o => o.EnableRetryOnFailure(3)));
         builder.Services.AddScoped<IUserService, UserService>();
+        builder.Services.AddScoped<ITripService, TripService>();
+        builder.Services.AddScoped<ITripMemberService, TripMemberService>();
         var app = builder.Build();
 
         // Configure the HTTP request pipeline.

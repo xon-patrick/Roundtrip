@@ -88,7 +88,8 @@ public class UserService(WebAppDatabaseContext context) : IUserService
             return OperationResult.NotFound();
         }
 
-        // Payers and share or settlement participants are always members too, so this covers every reference.
+        // Membership is the only reference checked. That is enough only because TripMemberService.RemoveMember keeps as
+        // a member anyone who paid an expense, holds a share or is on either side of a settlement in that trip.
         if (await context.Set<TripMember>().AnyAsync(member => member.UserId == id))
         {
             return OperationResult.Fail(TripMemberError);

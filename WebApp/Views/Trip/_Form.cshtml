@@ -1,0 +1,29 @@
+@model TripFormModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="mb-3">
+    <label asp-for="Name" class="form-label"></label>
+    <input asp-for="Name" class="form-control"/>
+    <span asp-validation-for="Name" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Destination" class="form-label"></label>
+    <input asp-for="Destination" class="form-control"/>
+    <span asp-validation-for="Destination" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="StartDate" class="form-label"></label>
+    <input asp-for="StartDate" class="form-control"/>
+    <span asp-validation-for="StartDate" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="EndDate" class="form-label"></label>
+    <input asp-for="EndDate" class="form-control"/>
+    <span asp-validation-for="EndDate" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Currency" class="form-label"></label>
+    <select asp-for="Currency" asp-items="@(new SelectList(Currencies.All))" class="form-select"></select>
+    <span asp-validation-for="Currency" class="text-danger"></span>
+</div>

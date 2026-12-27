@@ -4,7 +4,7 @@ using WebApp.Services.Abstractions;
 
 namespace WebApp.Controllers;
 
-public class UserController(IUserService userService) : Controller
+public class UserController(IUserService userService) : FormController
 {
     [HttpGet]
     public async Task<IActionResult> Index()
@@ -59,22 +59,6 @@ public class UserController(IUserService userService) : Controller
         if (!result.Succeeded)
         {
             TempData["Error"] = result.Error;
-        }
-
-        return RedirectToAction(nameof(Index));
-    }
-
-    private IActionResult FormResult(OperationResult result, UserFormModel user)
-    {
-        if (result.IsNotFound)
-        {
-            return NotFound();
-        }
-
-        if (!result.Succeeded)
-        {
-            ModelState.AddModelError(string.Empty, result.Error!);
-            return View(user);
         }
 
         return RedirectToAction(nameof(Index));

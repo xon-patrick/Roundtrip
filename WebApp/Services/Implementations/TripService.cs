@@ -153,7 +153,7 @@ public class TripService(WebAppDatabaseContext context, ITripMemberService membe
             .Where(e => e.TripId == tripId)
             .Select(e => e.StartsAt)
             .ToListAsync();
-        return times.Any(time => !TripEventService.IsWithinTrip(time, startDate, endDate));
+        return times.Any(time => !Trip.IsWithinPeriod(time, startDate, endDate));
     }
 
     private async Task<bool> HasMoney(Guid tripId) =>

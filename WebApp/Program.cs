@@ -41,6 +41,9 @@ public class Program
         builder.Services.AddScoped<ISplitStrategyResolver, SplitStrategyResolver>();
         builder.Services.AddScoped<IExpenseService, ExpenseService>();
         builder.Services.AddScoped<ITripEventService, TripEventService>();
+        builder.Services.AddScoped<IDebtSimplifier, DebtSimplifier>();
+        builder.Services.AddScoped<IBalanceService, BalanceService>();
+        builder.Services.AddScoped<ISettlementService, SettlementService>();
         var app = builder.Build();
 
         // Configure the HTTP request pipeline.

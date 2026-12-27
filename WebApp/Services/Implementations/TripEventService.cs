@@ -19,13 +19,6 @@ public class TripEventService(WebAppDatabaseContext context) : ITripEventService
     private const string CostOutOfRangeError = "Costul estimat trebuie să fie între 0 și 9999999999.99.";
     private const string CostTooPreciseError = "Costul estimat poate avea cel mult 2 zecimale.";
 
-    /// <summary>Whether the event is on a day of the trip, at any hour; the first and the last day count.</summary>
-    public static bool IsWithinTrip(DateTime startsAt, DateOnly startDate, DateOnly endDate)
-    {
-        var date = DateOnly.FromDateTime(startsAt);
-        return date >= startDate && date <= endDate;
-    }
-
     public async Task<TripEvents?> GetEvents(Guid tripId)
     {
         var trip = await FindTrip(tripId);
@@ -169,7 +162,7 @@ public class TripEventService(WebAppDatabaseContext context) : ITripEventService
             return MissingStartError;
         }
 
-        if (!IsWithinTrip(form.StartsAt.Value, trip.StartDate, trip.EndDate))
+        if (!Trip.IsWithinPeriod(form.StartsAt.Value, trip.StartDate, trip.EndDate))
         {
             return "Data evenimentului trebuie să fie în intervalul excursiei " +
                    $"({trip.StartDate:dd.MM.yyyy} - {trip.EndDate:dd.MM.yyyy}).";

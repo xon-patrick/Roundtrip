@@ -1,0 +1,126 @@
+@using System.Globalization
+@model BalancePage
+@{
+    var balances = Model.Balances;
+    ViewData["Title"] = $"Solduri - {balances.TripName}";
+    var names = balances.Members.ToDictionary(member => member.UserId, member => member.Name);
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<p>
+    <a class="btn btn-link" asp-controller="Trip" asp-action="Details" asp-route-id="@balances.TripId">Înapoi la excursie</a>
+</p>
+
+<h2>Solduri</h2>
+
+@if (balances.Members.Count == 0)
+{
+    <p>Excursia nu are încă participanți.</p>
+}
+else
+{
+    <table class="table align-middle">
+        <thead>
+        <tr>
+            <th>Participant</th>
+            <th>Situație</th>
+            <th>Suma</th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var member in balances.Members)
+        {
+            var (label, style) = member.Amount switch
+            {
+                > 0 => ("are de primit", "text-success"),
+                < 0 => ("datorează", "text-danger"),
+                _ => ("achitat", "text-muted")
+            };
+            <tr>
+                <td>@member.Name</td>
+                <td class="@style">@label</td>
+                <td>@Math.Abs(member.Amount).ToString("0.00") @balances.Currency</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+
+<h2>Plăți propuse</h2>
+
+@if (balances.Transfers.Count == 0)
+{
+    <p class="alert alert-success">Toate datoriile sunt achitate.</p>
+}
+else
+{
+    <table class="table align-middle">
+        <thead>
+        <tr>
+            <th>Plătește</th>
+            <th>Primește</th>
+            <th>Suma</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var transfer in balances.Transfers)
+        {
+            <tr>
+                <td>@names[transfer.FromUserId]</td>
+                <td>@names[transfer.ToUserId]</td>
+                <td>@transfer.Amount.ToString("0.00") @balances.Currency</td>
+                <td class="text-end">
+                    <form asp-action="Add" method="post" data-disable-on-submit>
+                        <input type="hidden" name="TripId" value="@balances.TripId"/>
+                        <input type="hidden" name="FromUserId" value="@transfer.FromUserId"/>
+                        <input type="hidden" name="ToUserId" value="@transfer.ToUserId"/>
+                        <input type="hidden" name="Amount" value="@transfer.Amount.ToString("0.00", CultureInfo.InvariantCulture)"/>
+                        <button type="submit" class="btn btn-sm btn-primary">Achitat</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+
+<h2>Istoricul plăților</h2>
+
+@if (Model.Settlements.Count == 0)
+{
+    <p>Nu există încă plăți înregistrate.</p>
+}
+else
+{
+    <table class="table align-middle">
+        <thead>
+        <tr>
+            <th>Data</th>
+            <th>A plătit</th>
+            <th>A primit</th>
+            <th>Suma</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var settlement in Model.Settlements)
+        {
+            <tr>
+                <td>@settlement.CreatedAt.ToString("dd.MM.yyyy")</td>
+                <td>@settlement.FromName</td>
+                <td>@settlement.ToName</td>
+                <td>@settlement.Amount.ToString("0.00") @balances.Currency</td>
+                <td class="text-end">
+                    <form asp-action="Delete" asp-route-id="@settlement.Id" asp-route-tripId="@balances.TripId" method="post"
+                          data-confirm="Anulezi plata de @settlement.Amount.ToString("0.00") @balances.Currency de la @settlement.FromName către @settlement.ToName?"
+                          data-disable-on-submit>
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Anulează</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}

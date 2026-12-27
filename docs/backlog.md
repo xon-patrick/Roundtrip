@@ -18,5 +18,5 @@ Etapele sunt: Proiectare, Implementare, Deployment.
 | US7 | Solduri și plăți propuse | Mare | Implementare | Finalizat |
 | US8 | Achitare, istoric și anulare plată | Medie | Implementare | Finalizat |
 | T4 | Teste automate (xUnit) | Mare | Implementare | Finalizat |
-| T5 | Dockerfile, Docker Compose și scripturi de pornire, oprire, resetare (verificarea pe Docker este în așteptare) | Mare | Deployment | În lucru |
+| T5 | Dockerfile, Docker Compose și scripturi de pornire, oprire, resetare | Mare | Deployment | Finalizat |
 | T6 | Documentația de predare și pagina principală | Mare | Deployment | Finalizat |

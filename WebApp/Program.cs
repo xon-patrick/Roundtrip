@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using WebApp.Database;
 using WebApp.Services.Abstractions;
 using WebApp.Services.Implementations;
+using WebApp.Services.Splitting;
 
 namespace WebApp;
 
@@ -22,6 +23,10 @@ public class Program
         builder.Services.AddScoped<IUserService, UserService>();
         builder.Services.AddScoped<ITripService, TripService>();
         builder.Services.AddScoped<ITripMemberService, TripMemberService>();
+        builder.Services.AddScoped<ISplitStrategy, EqualSplitStrategy>();
+        builder.Services.AddScoped<ISplitStrategy, ExactSplitStrategy>();
+        builder.Services.AddScoped<ISplitStrategy, PercentageSplitStrategy>();
+        builder.Services.AddScoped<ISplitStrategyResolver, SplitStrategyResolver>();
         var app = builder.Build();
 
         // Configure the HTTP request pipeline.

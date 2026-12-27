@@ -12,6 +12,9 @@ public class TripService(WebAppDatabaseContext context, ITripMemberService membe
     private const string UnknownCurrencyError = "Moneda aleasă nu este acceptată.";
     private const string CurrencyInUseError =
         "Moneda nu mai poate fi schimbată, deoarece excursia are deja cheltuieli sau plăți.";
+    private const string EventOutsideTripError =
+        "Perioada nu poate fi schimbată astfel, deoarece cel puțin un eveniment ar rămâne în afara ei. " +
+        "Mutați sau ștergeți mai întâi evenimentul.";
 
     public async Task<List<TripRecord>> GetTrips()
     {
@@ -89,6 +92,11 @@ public class TripService(WebAppDatabaseContext context, ITripMemberService membe
             return OperationResult.Fail(CurrencyInUseError);
         }
 
+        if (await HasEventOutside(entry.Id, trip.StartDate!.Value, trip.EndDate!.Value))
+        {
+            return OperationResult.Fail(EventOutsideTripError);
+        }
+
         Apply(trip, entry);
         await context.SaveChangesAsync();
         return OperationResult.Success();
@@ -137,6 +145,15 @@ public class TripService(WebAppDatabaseContext context, ITripMemberService membe
         entry.StartDate = form.StartDate!.Value;
         entry.EndDate = form.EndDate!.Value;
         entry.Currency = form.Currency;
+    }
+
+    private async Task<bool> HasEventOutside(Guid tripId, DateOnly startDate, DateOnly endDate)
+    {
+        var times = await context.Set<TripEvent>()
+            .Where(e => e.TripId == tripId)
+            .Select(e => e.StartsAt)
+            .ToListAsync();
+        return times.Any(time => !TripEventService.IsWithinTrip(time, startDate, endDate));
     }
 
     private async Task<bool> HasMoney(Guid tripId) =>

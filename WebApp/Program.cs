@@ -40,6 +40,7 @@ public class Program
         builder.Services.AddScoped<ISplitStrategy, PercentageSplitStrategy>();
         builder.Services.AddScoped<ISplitStrategyResolver, SplitStrategyResolver>();
         builder.Services.AddScoped<IExpenseService, ExpenseService>();
+        builder.Services.AddScoped<ITripEventService, TripEventService>();
         var app = builder.Build();
 
         // Configure the HTTP request pipeline.

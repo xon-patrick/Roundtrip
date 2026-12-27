@@ -13,6 +13,7 @@
 
 <p>
     <a class="btn btn-primary" asp-controller="Expense" asp-action="Index" asp-route-tripId="@Model.Trip.Id">Cheltuieli</a>
+    <a class="btn btn-outline-primary" asp-controller="TripEvent" asp-action="Index" asp-route-tripId="@Model.Trip.Id">Evenimente</a>
     <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.Trip.Id">Modifică</a>
     <a class="btn btn-link" asp-action="Index">Înapoi la excursii</a>
 </p>

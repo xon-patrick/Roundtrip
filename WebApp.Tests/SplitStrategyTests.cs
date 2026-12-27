@@ -104,6 +104,38 @@ public class SplitStrategyTests
         AssertFails(Strategy(type).Split(Decimals(total)[0], [new(Guid.NewGuid(), 100m)]));
 
     [Theory]
+    [InlineData(SplitType.Equal, null, null)]
+    [InlineData(SplitType.Exact, "79228162514264337593543950335", "79228162514264337593543950335")]
+    [InlineData(SplitType.Percentage, "50", "50")]
+    public void AnyStrategy_RejectsAHugeTotalWithoutThrowing(SplitType type, string? first, string? second)
+    {
+        SplitParticipant[] participants =
+        [
+            new(Guid.NewGuid(), first == null ? null : Decimals(first)[0]),
+            new(Guid.NewGuid(), second == null ? null : Decimals(second)[0])
+        ];
+
+        AssertFails(Strategy(type).Split(decimal.MaxValue, participants));
+    }
+
+    [Theory]
+    [InlineData(SplitType.Equal, "1 1")]
+    [InlineData(SplitType.Exact, "9999999999.98 0.01")]
+    [InlineData(SplitType.Percentage, "50 50")]
+    public void AnyStrategy_AcceptsTheColumnLimitAndRejectsMore(SplitType type, string values)
+    {
+        var participants = Decimals(values).Select(v => new SplitParticipant(Guid.NewGuid(), v)).ToList();
+
+        var accepted = Strategy(type).Split(ColumnLimit, participants);
+
+        Assert.True(accepted.Succeeded, accepted.Error);
+        Assert.Equal(ColumnLimit, accepted.Value!.Sum(share => share.Amount));
+        // A single participant with a matching value, so only the limit can reject the larger total.
+        var above = ColumnLimit + 0.01m;
+        AssertFails(Strategy(type).Split(above, [new(Guid.NewGuid(), type == SplitType.Percentage ? 100m : above)]));
+    }
+
+    [Theory]
     [InlineData(SplitType.Exact, null)]
     [InlineData(SplitType.Exact, "0")]
     [InlineData(SplitType.Exact, "-10")]
@@ -115,10 +147,12 @@ public class SplitStrategyTests
     public void ValueStrategies_RejectAnInvalidValue(SplitType type, string? invalid)
     {
         decimal? value = invalid == null ? null : Decimals(invalid)[0];
-        // The other value completes the sum, so only the per-value check can reject the list.
-        var other = 100m - (value ?? 0m);
+        // The other two values complete the sum without exceeding 100 each (for -10 they are 60 and 50),
+        // so only the per-value check can reject the list.
+        var rest = 40m - (value ?? 0m);
 
-        AssertFails(Strategy(type).Split(100m, [new(Guid.NewGuid(), value), new(Guid.NewGuid(), other)]));
+        AssertFails(Strategy(type).Split(
+            100m, [new(Guid.NewGuid(), value), new(Guid.NewGuid(), 60m), new(Guid.NewGuid(), rest)]));
     }
 
     [Theory]

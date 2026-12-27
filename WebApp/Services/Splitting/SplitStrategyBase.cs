@@ -7,9 +7,13 @@ namespace WebApp.Services.Splitting;
 /// <summary>The checks and the rounding shared by the strategies.</summary>
 public abstract class SplitStrategyBase : ISplitStrategy
 {
+    // The largest amount a decimal(12,2) column holds; it also keeps the arithmetic far from overflowing.
+    private const decimal MaxTotal = 9999999999.99m;
+
     private const string NoParticipantsError = "Alegeți cel puțin un participant.";
     private const string DuplicateParticipantError = "Un participant apare de mai multe ori.";
     private const string InvalidTotalError = "Suma totală trebuie să fie mai mare decât 0 și să aibă cel mult 2 zecimale.";
+    private const string TotalTooLargeError = "Suma totală nu poate depăși 9999999999.99.";
     private const string InvalidValueError =
         "Fiecare participant trebuie să aibă o valoare mai mare decât 0, cu cel mult 2 zecimale.";
 
@@ -31,6 +35,11 @@ public abstract class SplitStrategyBase : ISplitStrategy
         if (!IsPositiveWithTwoDecimals(total))
         {
             return Fail(InvalidTotalError);
+        }
+
+        if (total > MaxTotal)
+        {
+            return Fail(TotalTooLargeError);
         }
 
         return Allocate(total, participants);

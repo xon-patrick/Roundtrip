@@ -2,6 +2,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using WebApp.Database;
+using WebApp.Services.Abstractions;
+using WebApp.Services.Implementations;
 
 namespace WebApp;
 
@@ -17,6 +19,7 @@ public class Program
         builder.Services.AddDbContext<WebAppDatabaseContext>(e => 
             e.UseNpgsql(builder.Configuration.GetConnectionString("WebAppDatabase"),
                 o => o.EnableRetryOnFailure(3)));
+        builder.Services.AddScoped<IUserService, UserService>();
         var app = builder.Build();
 
         // Configure the HTTP request pipeline.

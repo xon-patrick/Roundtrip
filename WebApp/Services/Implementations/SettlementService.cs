@@ -13,7 +13,7 @@ public class SettlementService(WebAppDatabaseContext context, IBalanceService ba
 
     public async Task<List<SettlementRecord>> GetSettlements(Guid tripId)
     {
-        return await context.Set<Settlement>()
+        var records = await context.Set<Settlement>()
             .Where(settlement => settlement.TripId == tripId)
             .OrderByDescending(settlement => settlement.CreatedAt)
             .ThenBy(settlement => settlement.Id)
@@ -26,6 +26,15 @@ public class SettlementService(WebAppDatabaseContext context, IBalanceService ba
                 CreatedAt = settlement.CreatedAt
             })
             .ToListAsync();
+
+        // Converted here, because the database cannot do it. The stored value is UTC, but SQLite returns it
+        // without a kind, so the kind is set first.
+        foreach (var record in records)
+        {
+            record.CreatedAt = DateTime.SpecifyKind(record.CreatedAt, DateTimeKind.Utc).ToLocalTime();
+        }
+
+        return records;
     }
 
     public async Task<OperationResult> AddSettlement(SettlementAddModel settlement)

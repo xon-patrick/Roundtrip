@@ -38,7 +38,7 @@ flowchart TD
 | **I** – Interface Segregation | `ITripService` (excursii) este separat de `ITripMemberService` (participanți). `ExpenseService` și `BalanceService` folosesc `ITripMemberService` și nu au nevoie de `ITripService`. | `WebApp/Services/Abstractions/ITripService.cs`, `WebApp/Services/Abstractions/ITripMemberService.cs` |
 | **D** – Dependency Inversion | Controllerele depind de interfețe. Legătura cu clasele concrete se face într-un singur loc, de exemplu `AddScoped<IExpenseService, ExpenseService>()`. | `WebApp/Program.cs` |
 
-Pentru un mod nou de împărțire mai trebuie: o valoare în enumul `SplitType`, o înregistrare în `Program.cs` și un nume în `SplitTypeNames`. Se verifică și `wwwroot/js/expense-form.js` (afișarea coloanei de valori și eticheta ei). Dacă modul are valori pe participant, se actualizează și `ExpenseService.GetEditForm`.
+Pentru un mod nou de împărțire mai trebuie: o valoare în enumul `SplitType`, o înregistrare în `Program.cs` și un nume în `SplitTypeNames`. Se verifică și `wwwroot/js/expense-form.js` (afișarea coloanei de valori și eticheta ei). Strategia spune și ce valoare a introdus fiecare participant (`GetEnteredValue`), așa că `ExpenseService` nu se schimbă.
 
 ## Drumul unei cereri: adăugarea unei cheltuieli
 

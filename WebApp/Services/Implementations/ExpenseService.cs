@@ -77,6 +77,7 @@ public class ExpenseService(
             return null;
         }
 
+        var strategy = strategyResolver.Resolve(entry.SplitType);
         var form = new ExpenseFormModel
         {
             Id = entry.Id,
@@ -91,12 +92,8 @@ public class ExpenseService(
                 {
                     UserId = share.UserId,
                     Selected = true,
-                    Value = entry.SplitType switch
-                    {
-                        SplitType.Exact => share.Amount,
-                        SplitType.Percentage => share.Percentage,
-                        _ => null
-                    }
+                    Value = strategy.GetEnteredValue(
+                        new ShareAllocation(share.UserId, share.Amount, share.Percentage))
                 })
                 .ToList()
         };

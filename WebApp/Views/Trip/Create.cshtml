@@ -5,7 +5,7 @@
 
 <h1>@ViewData["Title"]</h1>
 
-<form asp-action="Create" method="post">
+<form asp-action="Create" method="post" data-disable-on-submit>
     <partial name="_Form" model="Model"/>
     <button type="submit" class="btn btn-primary">Salvează</button>
     <a class="btn btn-link" asp-action="Index">Renunță</a>

@@ -33,7 +33,11 @@ public class TripController(ITripService tripService) : FormController
             return View(trip);
         }
 
-        return FormResult(await tripService.AddTrip(trip), trip);
+        var result = await tripService.AddTrip(trip);
+        // To the new trip's page, so that members can be added at once.
+        return result.Succeeded
+            ? RedirectToAction(nameof(Details), new { id = result.Value })
+            : FormResult(result, trip);
     }
 
     [HttpGet]

@@ -10,6 +10,8 @@ public class ExactSplitStrategy : SplitStrategyBase
 
     public override SplitType Type => SplitType.Exact;
 
+    public override decimal? GetEnteredValue(ShareAllocation share) => share.Amount;
+
     protected override OperationResult<IReadOnlyList<ShareAllocation>> Allocate(
         decimal total, IReadOnlyList<SplitParticipant> participants)
     {

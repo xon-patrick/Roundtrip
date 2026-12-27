@@ -1,8 +1,7 @@
-@using WebApp.Database.Entities
 @model ExpenseFormModel
 @{
-    var splitTypes = Enum.GetValues<SplitType>()
-        .Select(type => new SelectListItem(SplitTypeNames.Get(type), type.ToString()));
+    var splitTypes = SplitTypeNames.All
+        .Select(split => new SelectListItem(split.Name, split.Type.ToString()));
 }
 
 <div asp-validation-summary="ModelOnly" class="text-danger"></div>

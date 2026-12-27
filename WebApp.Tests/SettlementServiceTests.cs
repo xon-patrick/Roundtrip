@@ -21,7 +21,8 @@ public sealed class SettlementServiceTests : IDisposable
         Assert.True(result.Succeeded);
         var record = Assert.Single(await GetAsync(trip.Id));
         Assert.Equal(("Bob Test", "Ana Test", 30m), (record.FromName, record.ToName, record.Amount));
-        Assert.InRange(record.CreatedAt, started, DateTime.UtcNow);
+        Assert.Equal(DateTimeKind.Local, record.CreatedAt.Kind);
+        Assert.InRange(record.CreatedAt.ToUniversalTime(), started, DateTime.UtcNow);
     }
 
     [Fact]
@@ -114,6 +115,23 @@ public sealed class SettlementServiceTests : IDisposable
         var records = await GetAsync(trip.Id);
 
         Assert.Equal([3m, 2m, 1m], records.Select(record => record.Amount));
+    }
+
+    // The column holds UTC and SQLite returns it without a kind. The page shows the time of the server.
+    [Fact]
+    public async Task GetSettlements_GivesTheStoredUtcTimeAsLocalTime()
+    {
+        var (trip, ana, bob) = await SeedDebtAsync();
+        var stored = Stored(trip, bob, ana, 1m, 1);
+        await using (var context = _database.CreateContext())
+        {
+            context.Add(stored);
+            await context.SaveChangesAsync();
+        }
+
+        var record = Assert.Single(await GetAsync(trip.Id));
+
+        Assert.Equal((stored.CreatedAt.ToLocalTime(), DateTimeKind.Local), (record.CreatedAt, record.CreatedAt.Kind));
     }
 
     public void Dispose() => _database.Dispose();

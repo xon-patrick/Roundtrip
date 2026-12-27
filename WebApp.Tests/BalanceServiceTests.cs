@@ -62,6 +62,26 @@ public sealed class BalanceServiceTests : IDisposable
         Assert.Null(await GetBalancesAsync(Guid.NewGuid()));
     }
 
+    [Fact]
+    public async Task GetBalances_AfterASettledExpenseIsDeletedReversesTheTransfer()
+    {
+        var (trip, a, b, _) = await SeedAsync();
+        await AddExpenseAsync(trip, a, (a, 30m), (b, 30m));
+        await using (var context = _database.CreateContext())
+        {
+            var settlements = new SettlementService(context, NewService(context));
+            var settled = await settlements.AddSettlement(
+                new SettlementAddModel { TripId = trip.Id, FromUserId = b.Id, ToUserId = a.Id, Amount = 30m });
+            Assert.True(settled.Succeeded, settled.Error);
+            context.Remove(context.Set<Expense>().Single());
+            await context.SaveChangesAsync();
+        }
+
+        var balances = await GetBalancesAsync(trip.Id);
+
+        Assert.Equal([new DebtTransfer(a.Id, b.Id, 30m)], balances!.Transfers);
+    }
+
     public void Dispose() => _database.Dispose();
 
     public static BalanceService NewService(WebAppDatabaseContext context) =>

@@ -10,6 +10,8 @@ public class PercentageSplitStrategy : SplitStrategyBase
 
     public override SplitType Type => SplitType.Percentage;
 
+    public override decimal? GetEnteredValue(ShareAllocation share) => share.Percentage;
+
     protected override OperationResult<IReadOnlyList<ShareAllocation>> Allocate(
         decimal total, IReadOnlyList<SplitParticipant> participants)
     {

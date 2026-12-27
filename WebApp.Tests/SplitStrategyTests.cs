@@ -174,6 +174,19 @@ public class SplitStrategyTests
         AssertFails(Strategy(type).Split(
             ColumnLimit, [new(Guid.NewGuid(), decimal.MaxValue), new(Guid.NewGuid(), decimal.MaxValue)]));
 
+    [Theory]
+    [InlineData(SplitType.Equal, null)]
+    [InlineData(SplitType.Exact, "12.50")]
+    [InlineData(SplitType.Percentage, "40")]
+    public void GetEnteredValue_GivesBackWhatTheParticipantTyped(SplitType type, string? expected)
+    {
+        var share = new ShareAllocation(Guid.NewGuid(), 12.50m, 40m);
+
+        var value = Strategy(type).GetEnteredValue(share);
+
+        Assert.Equal(expected == null ? (decimal?)null : Decimals(expected)[0], value);
+    }
+
     [Fact]
     public void Resolver_ReturnsTheRegisteredStrategyForEveryType()
     {

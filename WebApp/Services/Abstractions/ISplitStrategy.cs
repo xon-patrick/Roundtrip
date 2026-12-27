@@ -15,4 +15,10 @@ public interface ISplitStrategy
     /// </summary>
     OperationResult<IReadOnlyList<ShareAllocation>> Split(
         decimal total, IReadOnlyList<SplitParticipant> participants);
+
+    /// <summary>
+    /// The value the participant typed to get this share, shown again when the expense is edited.
+    /// <c>null</c> if this way of splitting has no value per participant.
+    /// </summary>
+    decimal? GetEnteredValue(ShareAllocation share);
 }

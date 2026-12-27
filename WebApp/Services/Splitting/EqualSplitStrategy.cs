@@ -8,6 +8,8 @@ public class EqualSplitStrategy : SplitStrategyBase
 {
     public override SplitType Type => SplitType.Equal;
 
+    public override decimal? GetEnteredValue(ShareAllocation share) => null;
+
     protected override OperationResult<IReadOnlyList<ShareAllocation>> Allocate(
         decimal total, IReadOnlyList<SplitParticipant> participants)
     {

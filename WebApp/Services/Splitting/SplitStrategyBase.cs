@@ -19,6 +19,8 @@ public abstract class SplitStrategyBase : ISplitStrategy
 
     public abstract SplitType Type { get; }
 
+    public abstract decimal? GetEnteredValue(ShareAllocation share);
+
     public OperationResult<IReadOnlyList<ShareAllocation>> Split(
         decimal total, IReadOnlyList<SplitParticipant> participants)
     {

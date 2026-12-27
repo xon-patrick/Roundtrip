@@ -1,0 +1,35 @@
+name: roundtrip
+
+services:
+  webapp-db:
+    image: postgres:18.3-alpine
+    environment:
+      # Parola doar pentru dezvoltare locala.
+      POSTGRES_USER: "webapp"
+      POSTGRES_PASSWORD: "webapp"
+      POSTGRES_DB: "webapp"
+    ports:
+      - "15432:5432"
+    volumes:
+      - database:/var/lib/postgresql
+    healthcheck:
+      # -h 127.0.0.1: baza e gata abia cand accepta conexiuni TCP, nu in timpul initializarii.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U webapp -d webapp"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  webapp-service:
+    build:
+      context: ..
+      dockerfile: WebApp/Dockerfile
+    environment:
+      ConnectionStrings__WebAppDatabase: "Host=webapp-db;Port=5432;Database=webapp;Username=webapp;Password=webapp"
+    ports:
+      - "8080:8080"
+    depends_on:
+      webapp-db:
+        condition: service_healthy
+
+volumes:
+  database:
